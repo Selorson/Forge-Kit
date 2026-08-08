@@ -1,0 +1,114 @@
+{
+  "name": "Forge — dây chuyền mẫu",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "Bấm chạy thử",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [-220, 300]
+    },
+    {
+      "parameters": {
+        "content": "## Dây chuyền mẫu\n\nMọi node đều gọi PowerShell và nhận về **1 dòng JSON**.\nNode \"Đọc kết quả\" sau mỗi bước làm hai việc: bóc JSON ra, và **dừng cả dây chuyền** nếu bước đó hỏng.\n\nThứ duy nhất chuyền giữa các bước là **đường dẫn job** — một chuỗi ký tự.\n\nNode NeuroForge đang tắt vì cần 4 địa chỉ mô tả trong NEUROFORGE-API.md. Bật lên khi đã build bản mới.",
+        "height": 300,
+        "width": 420,
+        "color": 4
+      },
+      "id": "a1000000-0000-4000-8000-00000000000a",
+      "name": "Ghi chú",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [-240, -60]
+    },
+    {
+      "parameters": {
+        "command": "powershell -NoProfile -ExecutionPolicy Bypass -File \"D:\\Neuro-N8n-Selorson-MultiApp\\forge-kit\\adapters\\new-job.ps1\" -Name character-board"
+      },
+      "id": "a1000000-0000-4000-8000-000000000002",
+      "name": "Tạo job",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Bóc JSON từ stdout, và dừng ngay nếu bước vừa rồi hỏng.\n// Đặt node này sau MỌI bước — đó là chỗ duy nhất xử lý lỗi, không phải rải khắp nơi.\nconst raw = ($input.first().json.stdout || '').trim();\nlet r;\ntry { r = JSON.parse(raw.split('\\n').pop()); }\ncatch (e) { throw new Error('Adapter không trả về JSON hợp lệ. Nhận được: ' + raw.slice(0, 400)); }\nif (!r.ok) throw new Error(`[${r.tool}] ${r.error}`);\nreturn [{ json: r }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000003",
+      "name": "Đọc kết quả 1",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [220, 300]
+    },
+    {
+      "parameters": {
+        "command": "=powershell -NoProfile -ExecutionPolicy Bypass -File \"D:\\Neuro-N8n-Selorson-MultiApp\\forge-kit\\adapters\\neuroforge.ps1\" -Job \"{{ $json.job }}\" -WorkflowId 3",
+        "notes": "Sinh prompt, sinh ảnh, sinh luôn file .jsx. Cần 4 địa chỉ mới trong NeuroForge."
+      },
+      "id": "a1000000-0000-4000-8000-000000000004",
+      "name": "NeuroForge — sinh ảnh và .jsx",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [440, 300],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "command": "=powershell -NoProfile -ExecutionPolicy Bypass -File \"D:\\Neuro-N8n-Selorson-MultiApp\\forge-kit\\adapters\\run-tool.ps1\" -Tool upscale-ncnn -Job \"{{ $json.job }}\"",
+        "notes": "Không cần chỉ định đầu vào — adapter tự lấy đầu ra của bước liền trước."
+      },
+      "id": "a1000000-0000-4000-8000-000000000005",
+      "name": "Nâng ảnh 4K",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [660, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "const raw = ($input.first().json.stdout || '').trim();\nlet r;\ntry { r = JSON.parse(raw.split('\\n').pop()); }\ncatch (e) { throw new Error('Adapter không trả về JSON hợp lệ. Nhận được: ' + raw.slice(0, 400)); }\nif (!r.ok) throw new Error(`[${r.tool}] ${r.error}`);\nreturn [{ json: r }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Đọc kết quả 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [880, 300]
+    },
+    {
+      "parameters": {
+        "command": "=powershell -NoProfile -ExecutionPolicy Bypass -File \"D:\\Neuro-N8n-Selorson-MultiApp\\forge-kit\\adapters\\run-tool.ps1\" -Tool illustrator -Job \"{{ $json.job }}\" -Params \"{\\\"script\\\":\\\"{{ $json.job }}\\\\DanTrang.jsx\\\"}\"",
+        "notes": "File .jsx phải đọc manifest.json và ghi _done.json ở bước cuối. Tuyệt đối không có hộp thoại."
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Illustrator — dàn trang",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [1100, 300],
+      "disabled": true
+    },
+    {
+      "parameters": {
+        "content": "## Thêm bước mới\n\nChép một node **Execute Command**, đổi mỗi `-Tool`.\nDanh sách tên có trong `tools.json`:\n\n`upscale-ncnn` · `upscale-py` · `rife` · `triposr` · `instantmesh` · `resemble` · `demucs` · `audio-vst` · `blender` · `ffmpeg` · `illustrator` · `aftereffects` · `aftereffects-script` · `premiere` · `mediaencoder` · `davinci` · `reaper`\n\nMuốn nối phần mềm chưa có trong danh sách? Thêm một mục vào `tools.json` — không phải viết script mới.",
+        "height": 300,
+        "width": 420,
+        "color": 7
+      },
+      "id": "a1000000-0000-4000-8000-00000000000b",
+      "name": "Ghi chú 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [660, -60]
+    }
+  ],
+  "connections": {
+    "Bấm chạy thử": { "main": [[{ "node": "Tạo job", "type": "main", "index": 0 }]] },
+    "Tạo job": { "main": [[{ "node": "Đọc kết quả 1", "type": "main", "index": 0 }]] },
+    "Đọc kết quả 1": { "main": [[{ "node": "NeuroForge — sinh ảnh và .jsx", "type": "main", "index": 0 }]] },
+    "NeuroForge — sinh ảnh và .jsx": { "main": [[{ "node": "Nâng ảnh 4K", "type": "main", "index": 0 }]] },
+    "Nâng ảnh 4K": { "main": [[{ "node": "Đọc kết quả 2", "type": "main", "index": 0 }]] },
+    "Đọc kết quả 2": { "main": [[{ "node": "Illustrator — dàn trang", "type": "main", "index": 0 }]] }
+  },
+  "settings": { "executionOrder": "v1" },
+  "pinData": {}
+}

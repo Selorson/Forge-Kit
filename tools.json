@@ -1,0 +1,191 @@
+{
+  "_doc": [
+    "Danh bạ công cụ. THÊM PHẦN MỀM MỚI = THÊM 1 MỤC Ở ĐÂY, không phải viết script mới.",
+    "",
+    "Các trường:",
+    "  label      : tên hiển thị, chỉ để người đọc",
+    "  kind       : 'cli'  = chạy xong tự thoát, đọc mã thoát là biết thành/bại",
+    "               'gui'  = mở giao diện, KHÔNG tự báo xong → phải chờ file ở waitFor",
+    "  exe        : đường dẫn chương trình. Dùng {{cfg:khoá}} để lấy từ config.json",
+    "  args       : mảng tham số. Biến: {{job}} {{in}} {{out}} {{p:thamSố}} {{cfg:khoá}}",
+    "  cwd        : thư mục làm việc (tuỳ chọn)",
+    "  waitFor    : file báo hiệu đã xong — chỉ dùng cho kind='gui'",
+    "  timeoutSec : quá hạn thì coi như hỏng",
+    "  gpu        : true = chiếm GPU, adapter sẽ xếp hàng không cho chạy song song",
+    "  note       : ghi chú cho người",
+    "",
+    "Công cụ CHƯA CÀI vẫn cứ khai báo sẵn. Adapter sẽ báo lỗi rõ ràng",
+    "'chưa cài / sai đường dẫn' thay vì hỏng khó hiểu."
+  ],
+
+  "upscale-ncnn": {
+    "label": "Real-ESRGAN (bản ncnn-vulkan)",
+    "kind": "cli",
+    "exe": "{{cfg:upscaleNcnn}}",
+    "args": ["-i", "{{in}}", "-o", "{{out}}", "-s", "{{p:scale}}", "-n", "{{p:model}}", "-m", "{{cfg:upscaleNcnnModels}}"],
+    "defaults": { "scale": 4, "model": "upscayl-standard-4x" },
+    "timeoutSec": 1800,
+    "gpu": true,
+    "note": "Chạy được trên card tích hợp qua Vulkan — KHÔNG cần CUDA. Nhận cả thư mục. Model có sẵn: upscayl-standard-4x (chính là Real-ESRGAN x4plus), high-fidelity-4x, remacri-4x, ultrasharp-4x, digital-art-4x, upscayl-lite-4x."
+  },
+
+  "upscale-py": {
+    "label": "Real-ESRGAN (bản Python)",
+    "kind": "cli",
+    "exe": "{{cfg:pyRealesrgan}}",
+    "args": ["inference_realesrgan.py", "-n", "{{p:model}}", "-i", "{{in}}", "-o", "{{out}}", "--outscale", "{{p:scale}}"],
+    "defaults": { "scale": 4, "model": "RealESRGAN_x4plus" },
+    "cwd": "{{cfg:repoRealesrgan}}",
+    "timeoutSec": 3600,
+    "gpu": true,
+    "note": "Cần PyTorch + CUDA. Nhiều tuỳ chọn hơn bản ncnn (--face_enhance, chia ô). Để dành cho máy RTX 4080."
+  },
+
+  "rife": {
+    "label": "Practical-RIFE — nội suy khung hình",
+    "kind": "cli",
+    "exe": "{{cfg:pyRife}}",
+    "args": ["inference_video.py", "--video={{in}}", "--exp={{p:exp}}", "--output={{out}}"],
+    "cwd": "{{cfg:repoRife}}",
+    "timeoutSec": 7200,
+    "gpu": true,
+    "note": "exp=1 nhân đôi fps, exp=2 nhân bốn."
+  },
+
+  "triposr": {
+    "label": "TripoSR — ảnh sang 3D (vật phẩm)",
+    "kind": "cli",
+    "exe": "{{cfg:pyTriposr}}",
+    "args": ["run.py", "{{in}}", "--output-dir", "{{out}}"],
+    "cwd": "{{cfg:repoTriposr}}",
+    "timeoutSec": 3600,
+    "gpu": true,
+    "note": "Tự thu ảnh về 512px — đưa ảnh 4K vào không giúp gì thêm."
+  },
+
+  "instantmesh": {
+    "label": "InstantMesh — ảnh sang 3D (nhân vật)",
+    "kind": "cli",
+    "exe": "{{cfg:pyInstantmesh}}",
+    "args": ["run.py", "configs/instant-mesh-large.yaml", "{{in}}", "--output_path", "{{out}}", "--export_texmap"],
+    "cwd": "{{cfg:repoInstantmesh}}",
+    "timeoutSec": 7200,
+    "gpu": true,
+    "note": "Ngốn VRAM nhất trong bộ. Cần >=16GB — đừng chạy song song với tool GPU khác."
+  },
+
+  "resemble": {
+    "label": "Resemble-Enhance — làm sạch và nâng chất giọng",
+    "kind": "cli",
+    "exe": "{{cfg:pyResemble}}",
+    "args": ["-m", "resemble_enhance.enhancer.inference", "{{in}}", "{{out}}"],
+    "cwd": "{{cfg:repoResemble}}",
+    "timeoutSec": 3600,
+    "gpu": true,
+    "note": "Vào ra đều là thư mục, không phải file lẻ."
+  },
+
+  "demucs": {
+    "label": "Demucs — tách bè nhạc",
+    "kind": "cli",
+    "exe": "{{cfg:pyAudio}}",
+    "args": ["-m", "demucs", "--out", "{{out}}", "{{in}}"],
+    "timeoutSec": 3600,
+    "gpu": true,
+    "note": "Tách thành vocals / drums / bass / other."
+  },
+
+  "audio-vst": {
+    "label": "Xử lý audio bằng VST3 (pedalboard)",
+    "kind": "cli",
+    "exe": "{{cfg:pyAudio}}",
+    "args": ["{{cfg:kitRoot}}/scripts/audio_vst.py", "--in", "{{in}}", "--out", "{{out}}", "--chain", "{{p:chain}}"],
+    "timeoutSec": 1800,
+    "note": "Nạp thẳng FabFilter / iZotope / oeksound trong Python. Chạy ngầm hoàn toàn, KHÔNG cần mở DAW."
+  },
+
+  "blender": {
+    "label": "Blender — dựng, render, đóng gói .glb",
+    "kind": "cli",
+    "exe": "{{cfg:blender}}",
+    "args": ["-b", "-P", "{{p:script}}", "--", "{{in}}", "{{out}}"],
+    "timeoutSec": 7200,
+    "gpu": true,
+    "note": "Cờ -b là chạy nền, không mở giao diện. Script Python nhận in/out qua sys.argv sau dấu --."
+  },
+
+  "ffmpeg": {
+    "label": "ffmpeg",
+    "kind": "cli",
+    "exe": "{{cfg:ffmpeg}}",
+    "args": ["-y", "-i", "{{in}}", "{{p:opts}}", "{{out}}/{{p:name}}"],
+    "timeoutSec": 7200,
+    "note": "Dùng cho ghép, đổi định dạng, trích khung hình."
+  },
+
+  "illustrator": {
+    "label": "Adobe Illustrator — chạy ExtendScript",
+    "kind": "gui",
+    "exe": "{{cfg:illustrator}}",
+    "args": ["-r", "{{p:script}}"],
+    "waitFor": "{{out}}/_done.json",
+    "timeoutSec": 1800,
+    "note": "KHÔNG có chế độ chạy nền — sẽ bật giao diện lên. Cần phiên Windows đang đăng nhập, màn hình KHÔNG khoá. Script .jsx bắt buộc ghi _done.json ở bước cuối, và tuyệt đối không được gọi hộp thoại nào."
+  },
+
+  "aftereffects": {
+    "label": "After Effects — render nền bằng aerender",
+    "kind": "cli",
+    "exe": "{{cfg:aerender}}",
+    "args": ["-project", "{{p:project}}", "-comp", "{{p:comp}}", "-output", "{{out}}/{{p:name}}"],
+    "timeoutSec": 14400,
+    "note": "aerender chạy NGẦM THẬT, không cần mở giao diện. Là phần mềm Adobe tự động hoá tốt nhất."
+  },
+
+  "aftereffects-script": {
+    "label": "After Effects — chạy ExtendScript dựng comp",
+    "kind": "gui",
+    "exe": "{{cfg:afterEffects}}",
+    "args": ["-r", "{{p:script}}"],
+    "waitFor": "{{out}}/_done.json",
+    "timeoutSec": 1800,
+    "note": "Dùng khi cần DỰNG comp (import, keyframe). Dựng xong thì để aerender lo phần render."
+  },
+
+  "premiere": {
+    "label": "Premiere Pro — chạy ExtendScript",
+    "kind": "gui",
+    "exe": "{{cfg:premiere}}",
+    "args": ["{{p:script}}"],
+    "waitFor": "{{out}}/_done.json",
+    "timeoutSec": 3600,
+    "note": "Phải mở giao diện như Illustrator. Nên để Premiere chỉ dựng timeline rồi đẩy sang Media Encoder render nền."
+  },
+
+  "mediaencoder": {
+    "label": "Adobe Media Encoder — render nền",
+    "kind": "cli",
+    "exe": "{{cfg:mediaEncoder}}",
+    "args": ["--preset", "{{p:preset}}", "--input", "{{in}}", "--output", "{{out}}/{{p:name}}"],
+    "timeoutSec": 14400,
+    "note": "Chạy ngầm. Cặp bài trùng với Premiere."
+  },
+
+  "davinci": {
+    "label": "DaVinci Resolve — điều khiển bằng Python API",
+    "kind": "cli",
+    "exe": "{{cfg:pyDavinci}}",
+    "args": ["{{p:script}}", "--in", "{{in}}", "--out", "{{out}}"],
+    "timeoutSec": 14400,
+    "note": "Render ngầm CHỈ có ở bản Studio trả phí. Bản miễn phí bắt buộc mở giao diện — nếu dùng bản free thì đổi kind sang 'gui'."
+  },
+
+  "reaper": {
+    "label": "Reaper — render dự án bằng dòng lệnh",
+    "kind": "cli",
+    "exe": "{{cfg:reaper}}",
+    "args": ["-renderproject", "{{p:project}}"],
+    "timeoutSec": 7200,
+    "note": "DAW duy nhất tự động hoá được đàng hoàng. FL Studio KHÔNG có lệnh render dòng lệnh — đừng khai báo FL ở đây, nó sẽ không chạy được."
+  }
+}

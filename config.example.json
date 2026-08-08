@@ -1,0 +1,56 @@
+{
+  "_doc": [
+    "Chép file này thành config.json rồi sửa cho đúng máy.",
+    "config.json KHÔNG đẩy lên git (chứa token, và đường dẫn mỗi máy mỗi khác).",
+    "",
+    "Đường dẫn nào chưa cài thì cứ để nguyên chuỗi rỗng hoặc đường dẫn sai —",
+    "adapter sẽ báo 'chưa cài' rõ ràng khi có ai gọi tới, không làm hỏng thứ khác.",
+    "",
+    "Trạng thái máy hiện tại (2026-08-06): ĐÃ CÓ Illustrator 2024, Blender 5.1,",
+    "upscayl-bin (Real-ESRGAN ncnn). CHƯA CÓ ffmpeg, After Effects, Premiere,",
+    "Media Encoder, DaVinci, Reaper, và toàn bộ môi trường Python của 6 repo."
+  ],
+
+  "kitRoot":  "D:/Neuro-N8n-Selorson-MultiApp/forge-kit",
+  "jobsRoot": "D:/Neuro-N8n-Selorson-MultiApp/forge-kit/jobs",
+
+  "neuroforge": {
+    "baseUrl": "http://127.0.0.1:3030",
+    "token": "DAT-MOT-CHUOI-NGAU-NHIEN-DAI-O-DAY",
+    "minVersion": "1.0.32",
+    "pollSeconds": 5,
+    "timeoutSec": 7200
+  },
+
+  "_ghiChuToken": "token phải trùng với token đặt trong NeuroForge. Xem NEUROFORGE-API.md.",
+
+  "upscaleNcnn":       "D:/Neuro-N8n-Selorson-MultiApp/Upscayl/resources/win/bin/upscayl-bin.exe",
+  "upscaleNcnnModels": "D:/Neuro-N8n-Selorson-MultiApp/Upscayl/resources/models",
+
+  "blender":    "C:/Program Files/Blender Foundation/Blender 5.1/blender.exe",
+  "illustrator":"C:/Program Files/Adobe/Adobe Illustrator 2024/Support Files/Contents/Windows/Illustrator.exe",
+
+  "ffmpeg":        "CHUA-CAI/ffmpeg.exe",
+  "afterEffects":  "C:/Program Files/Adobe/Adobe After Effects 2024/Support Files/AfterFX.exe",
+  "aerender":      "C:/Program Files/Adobe/Adobe After Effects 2024/Support Files/aerender.exe",
+  "premiere":      "C:/Program Files/Adobe/Adobe Premiere Pro 2024/Adobe Premiere Pro.exe",
+  "mediaEncoder":  "C:/Program Files/Adobe/Adobe Media Encoder 2024/Adobe Media Encoder.exe",
+  "reaper":        "C:/Program Files/REAPER (x64)/reaper.exe",
+
+  "_ghiChuPython": [
+    "Mỗi repo MỘT môi trường riêng — chúng đòi phiên bản PyTorch xung khắc nhau,",
+    "nhét chung một venv là hỏng. Trỏ thẳng vào python.exe của từng venv."
+  ],
+  "pyRealesrgan":   "D:/Neuro-N8n-Selorson-MultiApp/Real-ESRGAN/.venv/Scripts/python.exe",
+  "repoRealesrgan": "D:/Neuro-N8n-Selorson-MultiApp/Real-ESRGAN",
+  "pyRife":         "D:/Neuro-N8n-Selorson-MultiApp/Practical-RIFE/.venv/Scripts/python.exe",
+  "repoRife":       "D:/Neuro-N8n-Selorson-MultiApp/Practical-RIFE",
+  "pyTriposr":      "D:/Neuro-N8n-Selorson-MultiApp/TripoSR/.venv/Scripts/python.exe",
+  "repoTriposr":    "D:/Neuro-N8n-Selorson-MultiApp/TripoSR",
+  "pyInstantmesh":  "D:/Neuro-N8n-Selorson-MultiApp/InstantMesh/.venv/Scripts/python.exe",
+  "repoInstantmesh":"D:/Neuro-N8n-Selorson-MultiApp/InstantMesh",
+  "pyResemble":     "D:/Neuro-N8n-Selorson-MultiApp/Resemble-Enhance/.venv/Scripts/python.exe",
+  "repoResemble":   "D:/Neuro-N8n-Selorson-MultiApp/Resemble-Enhance",
+  "pyAudio":        "D:/Neuro-N8n-Selorson-MultiApp/_env/audio/Scripts/python.exe",
+  "pyDavinci":      "C:/Users/phamh/AppData/Local/Programs/Python/Python310/python.exe"
+}
